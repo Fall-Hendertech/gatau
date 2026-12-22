@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+.aws/
+credentials
+eb-deploy.zip
+eb-logs.zip
+eb-logs/
