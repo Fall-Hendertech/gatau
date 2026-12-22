@@ -6,3 +6,4 @@ credentials
 eb-deploy.zip
 eb-logs.zip
 eb-logs/
+node_modules/
