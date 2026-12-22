@@ -1,0 +1,8 @@
+node_modules
+.git
+.github
+*.zip
+eb-logs
+__pycache__
+.env
+.env.*
