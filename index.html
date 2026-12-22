@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Docker Cloud Computing</title>
+    <title>Cloud Computing Dashboard</title>
 
     <style>
         * {
@@ -14,84 +14,625 @@
         }
 
         body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #0f172a, #1d4ed8);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #0b1120;
+            color: #e5e7eb;
             min-height: 100vh;
+        }
+
+        .layout {
             display: flex;
-            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #111827;
+            border-right: 1px solid #263247;
+            padding: 28px 18px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
             align-items: center;
+            gap: 12px;
+            margin-bottom: 42px;
+            padding: 0 8px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #2563eb, #9333ea);
+            font-size: 22px;
+        }
+
+        .brand h2 {
+            font-size: 16px;
+        }
+
+        .brand span {
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        .menu-label {
+            color: #64748b;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            padding: 0 10px;
+            margin-bottom: 12px;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .nav-menu button {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            padding: 13px 14px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 14px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .nav-menu button:hover,
+        .nav-menu button.active {
+            background: #1e293b;
+            color: #60a5fa;
+        }
+
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 30px 38px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+        }
+
+        .topbar p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .online {
+            background: #064e3b;
+            color: #6ee7b7;
+            border: 1px solid #065f46;
+            border-radius: 30px;
+            padding: 9px 15px;
+            font-size: 12px;
+        }
+
+        .section {
+            display: none;
+            animation: fade .25s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #1d4ed8, #6d28d9);
+            border-radius: 18px;
+            padding: 30px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome h2 {
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #dbeafe;
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 550px;
+        }
+
+        .welcome .tag {
+            display: inline-block;
+            margin-top: 18px;
+            background: rgba(255,255,255,.15);
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
         }
 
         .card {
-            background: white;
-            width: 90%;
-            max-width: 450px;
-            padding: 40px;
-            border-radius: 18px;
-            text-align: center;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            background: #111c2e;
+            border: 1px solid #263247;
+            border-radius: 15px;
+            padding: 22px;
         }
 
-        h1 {
-            color: #2563eb;
+        .card-icon {
+            font-size: 25px;
             margin-bottom: 15px;
         }
 
-        p {
+        .card h3 {
+            font-size: 14px;
+            color: #94a3b8;
+            font-weight: 500;
+            margin-bottom: 9px;
+        }
+
+        .card strong {
+            font-size: 23px;
+        }
+
+        .card p {
             color: #64748b;
+            font-size: 12px;
+            margin-top: 9px;
+        }
+
+        .content-card {
+            background: #111c2e;
+            border: 1px solid #263247;
+            border-radius: 15px;
+            padding: 23px;
             margin-bottom: 20px;
         }
 
-        .status {
-            background: #dcfce7;
-            color: #15803d;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 20px;
+        .content-card h2 {
+            font-size: 17px;
+            margin-bottom: 18px;
         }
 
-        button {
+        .service-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .service {
+            background: #172338;
+            border: 1px solid #293950;
+            border-radius: 12px;
+            padding: 19px;
+        }
+
+        .service h3 {
+            font-size: 15px;
+            margin: 10px 0 7px;
+        }
+
+        .service p {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #263247;
+            font-size: 14px;
+        }
+
+        .status-row:last-child {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            color: #6ee7b7;
+            background: #064e3b;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        .muted {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .api-result {
+            background: #07101f;
+            border: 1px solid #263247;
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 15px;
+            color: #86efac;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .action-btn {
             background: #2563eb;
             color: white;
             border: none;
-            padding: 12px 25px;
-            border-radius: 8px;
+            border-radius: 9px;
+            padding: 11px 17px;
             cursor: pointer;
+            margin-top: 15px;
+            font-size: 13px;
         }
 
-        #result {
-            margin-top: 20px;
-            color: #2563eb;
+        .action-btn:hover {
+            background: #1d4ed8;
+        }
+
+        footer {
+            color: #64748b;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px 0;
+            border-top: 1px solid #263247;
+        }
+
+        @media(max-width: 850px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main {
+                margin-left: 200px;
+                width: calc(100% - 200px);
+                padding: 25px 20px;
+            }
+
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 600px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                position: static;
+                width: 100%;
+                padding: 16px;
+            }
+
+            .brand {
+                margin-bottom: 18px;
+            }
+
+            .nav-menu {
+                flex-direction: row;
+                overflow-x: auto;
+                padding-bottom: 5px;
+            }
+
+            .nav-menu button {
+                white-space: nowrap;
+                font-size: 12px;
+            }
+
+            .menu-label {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 22px 16px;
+            }
+
+            .grid,
+            .service-list {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome h2 {
+                font-size: 21px;
+            }
+
+            .topbar h1 {
+                font-size: 20px;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="card">
-        <h1>Docker Web App</h1>
-        <p>Cloud Computing - Python Flask</p>
 
-        <div class="status">● Application Running</div>
+<div class="layout">
 
-        <p>Aplikasi berhasil dijalankan menggunakan Docker.</p>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">☁</div>
+            <div>
+                <h2>CloudPanel</h2>
+                <span>COMPUTING PLATFORM</span>
+            </div>
+        </div>
 
-        <button onclick="checkServer()">Check Server</button>
+        <div class="menu-label">MAIN MENU</div>
 
-        <div id="result"></div>
-    </div>
+        <nav class="nav-menu">
+            <button class="active" data-page="dashboard">⌂ &nbsp; Dashboard</button>
+            <button data-page="services">☁ &nbsp; Cloud Services</button>
+            <button data-page="docker">▣ &nbsp; Docker</button>
+            <button data-page="api">⌘ &nbsp; API Status</button>
+            <button data-page="about">ⓘ &nbsp; About Project</button>
+        </nav>
+    </aside>
 
-    <script>
-        async function checkServer() {
-            const result = document.getElementById("result");
+    <main class="main">
 
-            try {
-                const response = await fetch("/api/status");
-                const data = await response.json();
-                result.textContent = data.message;
-            } catch (error) {
-                result.textContent = "Server tidak terhubung.";
+        <header class="topbar">
+            <div>
+                <h1 id="page-title">Dashboard</h1>
+                <p>Welcome to your Cloud Computing Platform.</p>
+            </div>
+            <div class="online">● Application Online</div>
+        </header>
+
+        <section id="dashboard" class="section active">
+
+            <div class="welcome">
+                <h2>Welcome to CloudPanel 👋</h2>
+                <p>
+                    Aplikasi Cloud Computing berbasis Python Flask
+                    dan Docker yang di-deploy menggunakan layanan
+                    Amazon Web Services.
+                </p>
+                <span class="tag">AWS Cloud Infrastructure</span>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <div class="card-icon">☁️</div>
+                    <h3>Cloud Platform</h3>
+                    <strong>AWS</strong>
+                    <p>Amazon Web Services</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🐳</div>
+                    <h3>Container</h3>
+                    <strong>Docker</strong>
+                    <p>Containerized Application</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🚀</div>
+                    <h3>Deployment</h3>
+                    <strong>CI/CD</strong>
+                    <p>Automated Deployment</p>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <h2>Infrastructure Overview</h2>
+                <div class="status-row">
+                    <span>Amazon ECR</span>
+                    <span class="status-badge">Configured</span>
+                </div>
+                <div class="status-row">
+                    <span>Amazon S3</span>
+                    <span class="status-badge">Configured</span>
+                </div>
+                <div class="status-row">
+                    <span>Elastic Beanstalk</span>
+                    <span class="status-badge">Running</span>
+                </div>
+                <div class="status-row">
+                    <span>GitHub Actions</span>
+                    <span class="status-badge">Configured</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="services" class="section">
+            <div class="content-card">
+                <h2>Cloud Services</h2>
+                <p class="muted">
+                    Layanan AWS yang digunakan untuk membangun
+                    dan menjalankan aplikasi Cloud Computing.
+                </p>
+            </div>
+
+            <div class="service-list">
+                <div class="service">
+                    <div class="card-icon">📦</div>
+                    <h3>Amazon ECR</h3>
+                    <p>Registry privat untuk menyimpan Docker Image.</p>
+                </div>
+
+                <div class="service">
+                    <div class="card-icon">🗄️</div>
+                    <h3>Amazon S3</h3>
+                    <p>Penyimpanan deployment bundle aplikasi.</p>
+                </div>
+
+                <div class="service">
+                    <div class="card-icon">🚀</div>
+                    <h3>Elastic Beanstalk</h3>
+                    <p>Mengelola deployment dan environment aplikasi.</p>
+                </div>
+
+                <div class="service">
+                    <div class="card-icon">📊</div>
+                    <h3>Amazon CloudWatch</h3>
+                    <p>Monitoring metrik dan log infrastruktur AWS.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="docker" class="section">
+            <div class="content-card">
+                <h2>Docker Information</h2>
+                <p class="muted">
+                    Docker digunakan untuk mengemas aplikasi Flask
+                    beserta dependensinya ke dalam container.
+                </p>
+
+                <div class="status-row">
+                    <span>Application</span>
+                    <strong>Flask Python</strong>
+                </div>
+                <div class="status-row">
+                    <span>Container Port</span>
+                    <strong>5000</strong>
+                </div>
+                <div class="status-row">
+                    <span>Image Registry</span>
+                    <strong>Amazon ECR</strong>
+                </div>
+                <div class="status-row">
+                    <span>Deployment</span>
+                    <strong>Elastic Beanstalk</strong>
+                </div>
+            </div>
+        </section>
+
+        <section id="api" class="section">
+            <div class="content-card">
+                <h2>Backend API Status</h2>
+                <p class="muted">
+                    Periksa koneksi antara dashboard frontend
+                    dan backend Python Flask.
+                </p>
+
+                <button class="action-btn" onclick="checkAPI()">
+                    ↻ Check API Connection
+                </button>
+
+                <div id="api-result" class="api-result">
+                    Klik tombol untuk memeriksa API...
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="section">
+            <div class="content-card">
+                <h2>About This Project</h2>
+                <p class="muted">
+                    Cloud Computing App merupakan proyek pembelajaran
+                    yang menerapkan teknologi Cloud Computing,
+                    containerization, dan otomatisasi deployment.
+                </p>
+
+                <br>
+
+                <div class="status-row">
+                    <span>Frontend</span>
+                    <strong>HTML, CSS, JavaScript</strong>
+                </div>
+                <div class="status-row">
+                    <span>Backend</span>
+                    <strong>Python Flask</strong>
+                </div>
+                <div class="status-row">
+                    <span>Containerization</span>
+                    <strong>Docker</strong>
+                </div>
+                <div class="status-row">
+                    <span>Cloud Provider</span>
+                    <strong>Amazon Web Services</strong>
+                </div>
+                <div class="status-row">
+                    <span>Automation</span>
+                    <strong>GitHub Actions</strong>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            CloudPanel © 2026 · Cloud Computing Application
+        </footer>
+
+    </main>
+</div>
+
+<script>
+    const menuButtons = document.querySelectorAll("[data-page]");
+    const sections = document.querySelectorAll(".section");
+    const pageTitle = document.getElementById("page-title");
+
+    menuButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            const page = button.dataset.page;
+
+            menuButtons.forEach(item => item.classList.remove("active"));
+            sections.forEach(item => item.classList.remove("active"));
+
+            button.classList.add("active");
+            document.getElementById(page).classList.add("active");
+
+            pageTitle.textContent = button.textContent.trim().replace(/^[^\w]+/, "");
+        });
+    });
+
+    async function checkAPI() {
+        const result = document.getElementById("api-result");
+        result.textContent = "Menghubungi Flask API...";
+
+        try {
+            const response = await fetch("/api/status");
+
+            if (!response.ok) {
+                throw new Error("HTTP " + response.status);
             }
+
+            const data = await response.json();
+
+            result.textContent =
+                "CONNECTION SUCCESS\n\n" +
+                JSON.stringify(data, null, 2);
+
+        } catch (error) {
+            result.textContent =
+                "CONNECTION FAILED\n\n" + error.message;
         }
-    </script>
+    }
+</script>
+
 </body>
 </html>
