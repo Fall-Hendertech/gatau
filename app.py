@@ -11,7 +11,8 @@ def home():
 def status():
     return jsonify({
         "status": "success",
-        "message": "Docker Flask berhasil berjalan!",
+        "message": "Docker Flask berhasil berjalan! CI/CD v2",
+        "version": "v2",
         "port": 5000
     })
 
