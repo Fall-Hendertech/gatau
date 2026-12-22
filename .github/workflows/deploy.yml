@@ -5,7 +5,7 @@ on:
   push:
     branches:
      - main
-  workflow_dsipatch:
+  workflow_dispatch:
 
 env:
   AWS_REGION: us-east-1
